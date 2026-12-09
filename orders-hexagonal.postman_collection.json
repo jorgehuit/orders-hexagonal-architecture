@@ -1,0 +1,46 @@
+{
+  "info": {
+    "name": "Orders Hexagonal",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "orderId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Create order",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "if (pm.response.code === 201) { pm.collectionVariables.set('orderId', pm.response.json().id); }"
+      ]}}],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/orders",
+        "body": { "mode": "raw", "raw": "{\n  \"customerId\": \"c-1\",\n  \"customerName\": \"Ana\",\n  \"currency\": \"USD\",\n  \"lines\": [\n    {\"product\": \"Coffee\", \"quantity\": 2, \"unitPrice\": 45.50},\n    {\"product\": \"Bread\", \"quantity\": 1, \"unitPrice\": 20}\n  ]\n}" }
+      }
+    },
+    { "name": "2. Get order", "request": { "method": "GET", "url": "{{baseUrl}}/orders/{{orderId}}" } },
+    { "name": "3. Ship order", "request": { "method": "POST", "url": "{{baseUrl}}/orders/{{orderId}}/ship" } },
+    { "name": "4. Cancel order (422 if shipped)", "request": { "method": "POST", "url": "{{baseUrl}}/orders/{{orderId}}/cancel" } },
+    {
+      "name": "Error: empty order (400)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/orders",
+        "body": { "mode": "raw", "raw": "{\"customerId\": \"c-1\", \"customerName\": \"Ana\", \"currency\": \"USD\", \"lines\": []}" }
+      }
+    },
+    {
+      "name": "Error: quantity 0 (422)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/orders",
+        "body": { "mode": "raw", "raw": "{\"customerId\": \"c-1\", \"customerName\": \"Ana\", \"currency\": \"USD\", \"lines\": [{\"product\": \"Coffee\", \"quantity\": 0, \"unitPrice\": 10}]}" }
+      }
+    },
+    { "name": "Error: order not found (404)", "request": { "method": "GET", "url": "{{baseUrl}}/orders/00000000-0000-0000-0000-000000000000" } }
+  ]
+}
